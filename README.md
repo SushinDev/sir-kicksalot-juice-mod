@@ -1,6 +1,8 @@
 # Sir Kicksalot mods
 
-Two mods for *The Adventures of Sir Kicksalot*. No game files are changed.
+Game feel improvements, gameplay changes and a bunch of spells for The Adventures of Sir Kicksalot.
+
+Two mods. No game files are changed.
 
 ## Install
 
