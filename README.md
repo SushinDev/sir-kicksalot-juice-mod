@@ -72,3 +72,8 @@ Tough enemies lose a large chunk of health instead.
 - Cast your spells from the spirit, including Mind Control on faraway enemies
 - Cast Telekinesis on a weapon to possess it, then attack or throw with it
 - Cast Telekinesis on an enemy to hold them in front of you and throw them
+
+## AI disclosure
+
+The code and documentation for these mods were generated with Claude, Anthropic's AI,
+based on my ideas and direction.
