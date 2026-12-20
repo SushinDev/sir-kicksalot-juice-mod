@@ -1,4 +1,0 @@
-[autoload]
-
-skill_mod="*C:/PATH/TO/GAME/mods/skills/skills.gd"
-juice_mod="*C:/PATH/TO/GAME/mods/juice/juice.gd"

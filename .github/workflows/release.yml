@@ -1,0 +1,25 @@
+# Pushing a tag like v1.0.0 builds the drag-and-drop zip and publishes it.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build zip
+        run: |
+          mkdir -p out/mods
+          cp -r juice skills out/mods/
+          cp override.cfg out/
+          cd out && zip -r ../sir-kicksalot-mods.zip .
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" sir-kicksalot-mods.zip
+          --title "$GITHUB_REF_NAME"
+          --notes "Extract everything in sir-kicksalot-mods.zip into the game folder (Steam: Manage > Browse local files)."

@@ -4,14 +4,18 @@ Game feel improvements, gameplay changes and a bunch of spells for The Adventure
 
 Two mods. No game files are changed.
 
-## Install
+## Install (Steam, Windows)
 
-1. Copy the `juice` and `skills` folders into a `mods` folder inside the game folder.
-2. Copy `override.cfg.example` next to `kicksalot.exe`, rename it `override.cfg`,
-   and change `C:/PATH/TO/GAME` to your game folder (use forward slashes).
-3. Start the game.
+1. Download `sir-kicksalot-mods.zip` from the
+   [latest release](https://github.com/SushinDev/sir-kicksalot-juice-mod/releases/latest).
+2. In Steam, right-click the game and choose **Manage > Browse local files**.
+3. Drag everything in the zip into that folder.
 
-To uninstall, delete `override.cfg`. To run only one mod, remove the other's line.
+The zip holds `override.cfg` and a `mods` folder. If you already have an `override.cfg`
+from another mod, add the two `[autoload]` lines to it instead of replacing it.
+
+To uninstall, delete `override.cfg` and the `mods` folder. To run only one mod, remove
+the other's line from `override.cfg`.
 
 **Back up your save first.** The mods write to it (mod skills and book bonuses).
 
