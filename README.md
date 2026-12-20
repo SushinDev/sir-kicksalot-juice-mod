@@ -73,7 +73,41 @@ Tough enemies lose a large chunk of health instead.
 - Cast Telekinesis on a weapon to possess it, then attack or throw with it
 - Cast Telekinesis on an enemy to hold them in front of you and throw them
 
+## Changing the settings
+
+The mod files are plain text, so you can tune them with Notepad.
+
+1. Close the game.
+2. In the game folder, open `mods`, then `juice` or `skills`.
+3. Right-click a `.gd` file and choose **Open with > Notepad**.
+4. Make a copy of the file first, so you can undo a mistake.
+5. Change a number, save, and start the game.
+
+Most settings are lines near the top that start with `const`. Change only what comes
+after the `=`. For example, this line in `juice.gd` controls enemy health
+(`0.5` is half, `1.0` is normal):
+
+```
+const ENEMY_HEALTH := 0.5         # share of their normal health
+```
+
+| File | Settings to try |
+|---|---|
+| `juice/juice.gd` | `ENEMY_HEALTH`, `DOUBLE_ENEMIES` (`true` or `false`), `WEAPON_SPEED`, `KICK_SPEED`, `SHAKE` |
+| `skills/skills.gd` | `BOIL_COST`, `SLOW_SCALE`, `WALL_PUSH`, `FLY_KICK_SPEED` |
+| `skills/melee.gd` | `PARRY_WINDOW`, `CHARGE_BONUS`, `COMBO_HITS` |
+| `skills/astral.gd` | `ASTRAL_DRAIN`, `TK_RANGE` |
+
+A skill's cost is the first number in its `SkillData.new(...)` line in `skills.gd`.
+
+If part of the mod stops working after an edit, put your copy back. Installing a new
+release overwrites your changes.
+
 ## AI disclosure
 
 The code and documentation for these mods were generated with Claude, Anthropic's AI,
 based on my ideas and direction.
+
+## License
+
+[MIT](LICENSE). This covers the mod files only, not the game.
