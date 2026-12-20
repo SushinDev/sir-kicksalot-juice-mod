@@ -51,13 +51,13 @@ Tough enemies lose a large chunk of health instead.
 | Focus | 2 | Headshot or Slow Motion | Draw your bow while crouching: slow time, zoom, less arrow drop, double headshot damage |
 | Arrow Time | 2 | Double Jump | Draw your bow in mid-air to slow time to 15% |
 | Silent Steps | 3 | Fast Sneak | Footsteps make no sound |
-| Wall Jump | 2 | Backstab | Jump again in mid-air next to a wall, pushing away from it. Leads to Grappling Hook |
+| Wall Jump | 2 | Backstab | Jump again in mid-air next to a wall, pushing away from it (not while facing the wall). Leads to Grappling Hook |
 
 ### Blue (magic)
 | Skill | Cost | Unlocked from | Effect |
 |---|---|---|---|
 | Astral Projection | 4 | Illusion | See below. Leads to Mind Control |
-| Blood Boil | 4 | Big Spells | A spell (40 mana): an enemy bursts apart and nearby enemies catch fire. Tough enemies survive with 40% less health |
+| Blood Boil | 4 | Big Spells | A spell (80 mana): an enemy bursts apart and nearby enemies catch fire. Tough enemies survive with 40% less health |
 | Glass Cannon | 4 | More Mana | -50% life, +50% mana and mana regeneration |
 
 ### Astral Projection

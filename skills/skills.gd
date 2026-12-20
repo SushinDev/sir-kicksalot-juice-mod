@@ -47,7 +47,8 @@ const SLOW_SCALE := 0.35             # Left Alt slow motion
 const WALL_REACH := 0.8             # how close a wall must be to jump off it
 const WALL_PUSH := 7.0              # m/s away from the wall
 const WALL_PUSH_TIME := 0.25        # seconds the push lasts whatever you press
-const BOIL_COST := 40.0
+const WALL_FACING := 0.7            # looking this squarely at a wall means climbing it
+const BOIL_COST := 80.0
 const BOIL_RANGE := 20.0
 const BOIL_RADIUS := 3.5              # enemies this close to the blast catch fire
 const BOIL_MAX_LIFE := 100.0         # tougher enemies survive with a chunk gone
@@ -220,7 +221,7 @@ func _add_skills() -> void:
 	Skills.skill_links.append_array(LINKS)
 	Skills.skill_links.erase(REPLACED_LINK)
 	data[WALL_JUMP] = Skills.SkillData.new(2, 11, 0, false, Color.GREEN, Sprites.Sprite.HIGH_KICK,
-		"Wall Jump", "Press {jump} in mid-air next to a wall to leap away from it")
+		"Wall Jump", "Press {jump} in mid-air next to a wall to leap away from it.\nDoes nothing while you face the wall")
 	old_finisher = data["finisher"].description
 	data["finisher"].description = FINISHER_TEXT
 
@@ -597,12 +598,17 @@ func _wall_normal(p: Player) -> Vector3:
 	var space := p.get_world_3d().direct_space_state
 	var best := Vector3.ZERO
 	var nearest := WALL_REACH
+	var look := -p.camera.global_basis.z
+	look = Vector3(look.x, 0.0, look.z).normalized()
 	for i in 8:
 		var to := p.global_position + WALL_REACH * Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 8.0)
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p.global_position, to,
 			1 << (Collision.Layers.WALLS - 1), [p.get_rid()]))
 		if hit.is_empty() or absf(hit.normal.y) > 0.3:
 			continue
+		# Facing a wall in reach: leave the jump to climbing.
+		if look.dot(-Vector3(hit.normal.x, 0.0, hit.normal.z).normalized()) > WALL_FACING:
+			return Vector3.ZERO
 		var distance: float = p.global_position.distance_to(hit.position)
 		if distance < nearest:
 			nearest = distance
