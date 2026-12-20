@@ -14,8 +14,20 @@ Two mods. No game files are changed.
 The zip holds `override.cfg` and a `mods` folder. If you already have an `override.cfg`
 from another mod, add the two `[autoload]` lines to it instead of replacing it.
 
-To uninstall, delete `override.cfg` and the `mods` folder. To run only one mod, remove
-the other's line from `override.cfg`.
+### Uninstalling
+
+**Reset your skills first**, or the points spent on mod skills are not returned.
+
+1. With the mods still installed, open the skill tree from the menu, outside a level.
+2. Choose **Reset Skills** and confirm the screen. All your points are refunded.
+3. Delete `override.cfg` and the `mods` folder.
+4. Spend your points again in the unmodded game.
+
+If you already uninstalled, reinstall, reset your skills, then uninstall again.
+Skill book bonus points stay in your save. Normal skills you unlocked stay unlocked.
+Saves are in `%APPDATA%\Godot\app_userdata\Sir Kicksalot\savegames`.
+
+To run only one mod, remove the other's line from `override.cfg`.
 
 **Back up your save first.** The mods write to it (mod skills and book bonuses).
 
