@@ -54,6 +54,9 @@ func _on_node_added(node: Node) -> void:
 		node.set_meta("juice_hooked", true)
 		node.hit.connect(_on_hit.bind(node))
 		_wrap_hitbox(node)
+	if node is Npc and not node.has_meta("juice_exit_hooked"):
+		node.set_meta("juice_exit_hooked", true)
+		node.tree_exiting.connect(_on_npc_exit.bind(node))
 	var script = node.get_script()
 	if script != null and script.resource_path == "res://ui/level_completed_panel.gd":
 		node.visibility_changed.connect(_on_level_completed.bind(node))
@@ -360,3 +363,20 @@ func _on_level_completed(panel: Control) -> void:
 		LevelCompletedPanel.book_skill_points *= 2
 
 
+
+
+# ---------------------------------------------------------------- frozen deaths
+
+# The game shatters an enemy who dies frozen into ice shards and nothing else.
+# Right before that body disappears, burst it into body parts as well.
+func _on_npc_exit(npc: Npc) -> void:
+	if not enabled or not is_instance_valid(npc) or npc.life > 0.0 or npc.ice_amount <= 0.0 or not Config.config.gore:
+		return
+	for member in [Npc.Member.LEFT_ARM, Npc.Member.RIGHT_ARM, Npc.Member.LEFT_LEG, Npc.Member.RIGHT_LEG, Npc.Member.HEAD]:
+		npc.dismember(member, true, false)
+	var blood = npc.get_blood_color()
+	if blood != null and is_instance_valid(Level.level):
+		for dir in [Vector3.UP, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			var spray = Particles.instantiate_blood(Level.level, npc.global_position + Vector3.UP, dir, blood)
+			spray.amount = 60
+			Particles.stop_particle(Level.level, spray, 0.4, 1.0)

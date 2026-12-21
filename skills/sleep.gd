@@ -5,7 +5,7 @@ extends Node
 
 const COST := 30.0
 const SLEEP_TIME := 10.0
-const BOLT_SPEED := 18.0
+const BOLT_SPEED := 36.0
 const BOLT_GRAVITY := 3.0
 const BOLT_LIFETIME := 2.5       # seconds before it fizzles
 const AREA_RADIUS := 6.0         # Big Spells

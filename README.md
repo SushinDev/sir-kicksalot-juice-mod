@@ -43,6 +43,7 @@ To run only one mod, remove the other's line from `override.cfg`.
 
 ### Enemies
 - Half health
+- Enemies that die while frozen burst into body parts instead of only ice shards
 - Twice as many. Story and unique characters and tutorial levels are not doubled
 
 ### Skill points
@@ -80,7 +81,7 @@ Tough enemies lose a large chunk of health instead.
 | Astral Projection | 4 | Illusion | See below. Leads to Mind Control |
 | Blood Boil | 4 | Big Spells | A spell (80 mana): an enemy bursts apart and nearby enemies catch fire. Tough enemies survive with 40% less health |
 | Glass Cannon | 4 | More Mana | -50% life, +50% mana and mana regeneration |
-| Sleep | 3 | Ice Ball | A spell (30 mana): an enemy falls asleep where they are for 10 seconds. Any damage wakes them. With Spell Trap it makes a sleep trap, with Big Spells it sleeps everyone near the impact, and with Infuse Weapons (hold block, press spell) your blows put enemies to sleep for 30 seconds |
+| Sleep | 3 | start | A spell (30 mana): an enemy falls asleep where they are for 10 seconds. Any damage wakes them. With Spell Trap it makes a sleep trap, with Big Spells it sleeps everyone near the impact, and with Infuse Weapons (hold block, press spell) your blows put enemies to sleep for 30 seconds |
 
 ### Astral Projection
 - `X` leaves your body and returns. `E` / `Z` fly up and down
@@ -91,7 +92,7 @@ Tough enemies lose a large chunk of health instead.
 
 ## Changelog
 
-- **Unreleased:** Roll Strike and Air Strike skills.
+- **Unreleased:** Roll Strike and Air Strike skills. Sleep needs no prerequisite and its bolt is twice as fast. Enemies that die frozen burst into body parts.
 - **v1.0.1:** weapon clashes (gameplay mod) and the Sleep spell (skills mod). The skill tree is a little wider to fit Sleep.
 - **v1.0.0:** first release.
 

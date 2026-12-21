@@ -26,7 +26,7 @@ const OLD_TK := "metadata/telekinesis"    # removed: points are handed back
 const OLD_TK_COST := 2
 
 const LINKS := [[STAGGER, "fencing"], ["healthy", CHARGE], ["fencing", PARRY], ["low_kick", FLY_KICK],
-	["big_spells", BLOOD_BOIL], ["more_mana", GLASS], ["iceball", SLEEP], ["fast_roll", ROLL_STRIKE], [SLOW, FOCUS], ["backstab", WALL_JUMP], [WALL_JUMP, "grappling_hook"],
+	["big_spells", BLOOD_BOIL], ["more_mana", GLASS], ["fast_roll", ROLL_STRIKE], [SLOW, FOCUS], ["backstab", WALL_JUMP], [WALL_JUMP, "grappling_hook"],
 	["head_shot", FOCUS], ["double_jump", ARROW_TIME], ["fast_sneak", SILENT],
 	["illusion", ASTRAL], [ASTRAL, "mind_control"]]
 
@@ -234,7 +234,7 @@ func _add_skills() -> void:
 		"Roll Strike", "Attack right after a roll, or click during one,\nto skip the windup and strike very fast")
 	data[AIR_STRIKE] = Skills.SkillData.new(1, 0, 6, true, Color.RED, Sprites.Sprite.HIGH_KICK,
 		"Air Strike", "Melee attacks in the air do 20% more damage\nand swing 30% faster")
-	data[SLEEP] = Skills.SkillData.new(3, 24, 0, false, Color.BLUE, Sprites.Sprite.ILLUSION,
+	data[SLEEP] = Skills.SkillData.new(3, 24, 0, true, Color.BLUE, Sprites.Sprite.ILLUSION,
 		SLEEP_NAME, "A spell that puts an enemy to sleep for 10 seconds.\nAny damage wakes them.\nSpell Trap: makes a sleep trap\nBig Spells: sleeps everyone around the impact\nInfuse Weapons: your blows send enemies to sleep")
 	data[BLOOD_BOIL] = Skills.SkillData.new(4, 19, 4, false, Color.BLUE, Sprites.Sprite.FIRE,
 		BOIL_NAME, "A spell that makes an enemy burst apart.\nEnemies near it catch fire")
