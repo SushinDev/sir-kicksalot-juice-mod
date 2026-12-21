@@ -38,7 +38,8 @@ func _owns(skill: String) -> bool:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is HitBox:
+	if node is HitBox and not node.has_meta("melee_hooked"):
+		node.set_meta("melee_hooked", true)
 		node.hit.connect(_on_hit.bind(node))
 
 

@@ -39,6 +39,7 @@ To run only one mod, remove the other's line from `override.cfg`.
 - Weapon attacks 25% faster, kicks 30% faster
 - Hit-stop, screen shake and extra blood on hits
 - Slow-motion kills: always on the last enemy after you, sometimes otherwise
+- Clashes: if you and an enemy swing weapons at each other at the same time (within 0.2 seconds), neither hit lands and you are both shoved apart. Blocking and parrying work as usual
 
 ### Enemies
 - Half health
@@ -105,7 +106,7 @@ const ENEMY_HEALTH := 0.5         # share of their normal health
 
 | File | Settings to try |
 |---|---|
-| `juice/juice.gd` | `ENEMY_HEALTH`, `DOUBLE_ENEMIES` (`true` or `false`), `WEAPON_SPEED`, `KICK_SPEED`, `SHAKE` |
+| `juice/juice.gd` | `ENEMY_HEALTH`, `DOUBLE_ENEMIES` (`true` or `false`), `WEAPON_SPEED`, `KICK_SPEED`, `SHAKE`, `CLASH_WINDOW`, `CLASH_SPEED` |
 | `skills/skills.gd` | `BOIL_COST`, `SLOW_SCALE`, `WALL_PUSH`, `FLY_KICK_SPEED` |
 | `skills/melee.gd` | `PARRY_WINDOW`, `CHARGE_BONUS`, `COMBO_HITS` |
 | `skills/astral.gd` | `ASTRAL_DRAIN`, `TK_RANGE` |

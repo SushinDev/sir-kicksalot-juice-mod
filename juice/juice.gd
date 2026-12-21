@@ -17,6 +17,9 @@ const KILL_SLOWMO_CHANCE := 0.35 # always on the last enemy who was after you
 const SHAKE := 0.06
 const ENEMY_HEALTH := 0.5         # share of their normal health
 const DOUBLE_ENEMIES := true
+const CLASH_WINDOW := 0.2        # seconds: hits this close together cancel
+const CLASH_REACH := 1.1         # metres past the weapon's length, to count as in reach
+const CLASH_SPEED := 3.5         # how hard both fighters are shoved apart
 # Story and one-off characters that must stay one of a kind.
 const UNIQUE_TYPES := [Npc.Type.GARY, Npc.Type.YOUNGLING, Npc.Type.PRINCESS, Npc.Type.MESSENGER,
 	Npc.Type.SEER, Npc.Type.GLORIOUS_LEADER, Npc.Type.CAPTURED_MAGE, Npc.Type.GOBZILLA,
@@ -29,6 +32,7 @@ var time_held := false
 var shake := 0.0
 var sped: Array = []             # weapons we sped up
 var was_kicking := false
+var clash_until := {}            # weapon id -> time its hits stay cancelled
 const BOOK_BONUS := "book_bonus"   # books already topped up, kept in the save
 var label: Label
 
@@ -46,11 +50,89 @@ func _ready() -> void:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is HitBox:
+	if node is HitBox and not node.has_meta("juice_hooked"):
+		node.set_meta("juice_hooked", true)
 		node.hit.connect(_on_hit.bind(node))
+		_wrap_hitbox(node)
 	var script = node.get_script()
 	if script != null and script.resource_path == "res://ui/level_completed_panel.gd":
 		node.visibility_changed.connect(_on_level_completed.bind(node))
+
+
+# ---------------------------------------------------------------- clashes
+# Two weapons swinging at each other cancel out: neither hit lands and both
+# fighters are shoved apart. To stop the game's own hit handling, every hitbox's
+# listeners are moved behind one gate that runs first.
+
+func _wrap_hitbox(box: HitBox) -> void:
+	var listeners: Array = []
+	for c in box.hit.get_connections():
+		listeners.append(c.callable)
+		box.hit.disconnect(c.callable)
+	box.hit.connect(_gate.bind(box, listeners))
+
+
+func _gate(target: Node3D, impact_pos: Vector3, normal: Vector3, block_pos: Vector3, box: HitBox, listeners: Array) -> void:
+	if enabled and _clash(target, block_pos, box):
+		return
+	for l in listeners:
+		if l.is_valid():
+			l.call(target, impact_pos, normal, block_pos)
+
+
+# True if this hit is cancelled by a clash.
+func _clash(target: Node3D, block_pos: Vector3, box: HitBox) -> bool:
+	var player := _player()
+	var weapon = box.entity
+	if player == null or not is_instance_valid(weapon) or not _is_melee_weapon(weapon) or not weapon.handled:
+		return false
+	var now := Time.get_ticks_msec()
+	# The other half of a clash that just happened.
+	if clash_until.get(weapon.get_instance_id(), 0) > now:
+		return true
+	var attacker = weapon.handler
+	var victim
+	if attacker == player and target is Npc and target.life > 0:
+		victim = target
+	elif attacker is Npc and target == player:
+		victim = player
+	else:
+		return false
+	var other = victim.handled_entity
+	if not is_instance_valid(other) or other == weapon or not _is_melee_weapon(other):
+		return false
+	# Their swing must be under way, and a block or parry works as it always did.
+	if not (other.hitbox.lethal or victim.model.is_attacking()) or victim.is_blocking_attack(block_pos):
+		return false
+	var apart: Vector3 = victim.global_position - attacker.global_position
+	apart.y = 0.0
+	if apart.length() > other.get_reach() + CLASH_REACH:
+		return false
+	apart = apart.normalized()
+	if (-victim.pov.global_basis.z).dot(-apart) <= 0.0:
+		return false
+
+	clash_until[weapon.get_instance_id()] = now + int(CLASH_WINDOW * 1000)
+	clash_until[other.get_instance_id()] = now + int(CLASH_WINDOW * 1000)
+	for h in [other.hitbox, other.hitbox_wall]:
+		if not attacker in h.to_ignore:
+			h.to_ignore.append(attacker)
+	var spot: Vector3 = 0.5 * (attacker.global_position + victim.global_position) + 1.2 * Vector3.UP
+	Sound.play(player, weapon.collision_sound)
+	Particles.instantiate_spark(weapon, spot, apart)
+	attacker.push(CLASH_SPEED * CLASH_SPEED * attacker.weight, -apart)
+	victim.push(CLASH_SPEED * CLASH_SPEED * victim.weight, apart)
+	_impact(1.5)
+	label.text = "CLASH"
+	get_tree().create_timer(0.7, true, false, true).timeout.connect(func():
+		if label.text == "CLASH":
+			label.text = "")
+	return true
+
+
+func _is_melee_weapon(item) -> bool:
+	return item is SmallItem and item.type != SmallItem.Type.ZOMBIE_CLAWS and not item.is_range_weapon() \
+			and not item.throw_only and item.attack_dir != SmallItem.AttackDir.THROW
 
 
 func _player() -> Player:
