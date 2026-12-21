@@ -25,7 +25,7 @@ const MINE := [STAGGER, CHARGE, PARRY, FOCUS, ARROW_TIME, SILENT, ASTRAL, FLY_KI
 const OLD_TK := "metadata/telekinesis"    # removed: points are handed back
 const OLD_TK_COST := 2
 
-const LINKS := [[STAGGER, "fencing"], ["fencing", PARRY], ["low_kick", FLY_KICK],
+const LINKS := [[CHARGE, "strength"], [AIR_STRIKE, "high_kick"], [STAGGER, "fencing"], ["fencing", PARRY], ["low_kick", FLY_KICK],
 	["big_spells", BLOOD_BOIL], ["more_mana", GLASS], [SLOW, FOCUS], ["backstab", WALL_JUMP], [WALL_JUMP, "grappling_hook"],
 	["head_shot", FOCUS], ["double_jump", ARROW_TIME], ["fast_sneak", SILENT],
 	["illusion", ASTRAL], [ASTRAL, "mind_control"]]
@@ -34,8 +34,8 @@ const LINKS := [[STAGGER, "fencing"], ["fencing", PARRY], ["low_kick", FLY_KICK]
 # these few move to make room next to their prerequisites.
 const MOVED := {
 	STAGGER: Vector2(0, 0), CHARGE: Vector2(2, 0), PARRY: Vector2(0, 2), "block_arrows": Vector2(0, 4),
-	ROLL_STRIKE: Vector2(10, 4), AIR_STRIKE: Vector2(0, 6),
-	WALL_JUMP: Vector2(15, 0), "backstab": Vector2(17, 0), "low_profile": Vector2(19, 0), SLOW: Vector2(11, 0), FLY_KICK: Vector2(8, 8), "self_defence": Vector2(10, 8),
+	ROLL_STRIKE: Vector2(10, 4), AIR_STRIKE: Vector2(8, 0), "endurance": Vector2(10, 0),
+	WALL_JUMP: Vector2(15, 0), "backstab": Vector2(17, 0), "low_profile": Vector2(19, 0), SLOW: Vector2(12, 0), FLY_KICK: Vector2(8, 8), "self_defence": Vector2(10, 8),
 	FOCUS: Vector2(10, 2), ARROW_TIME: Vector2(10, 6), SILENT: Vector2(18, 2), "sneak_magic": Vector2(20, 2),
 }
 const BUTTON := Vector2(36, 40)
