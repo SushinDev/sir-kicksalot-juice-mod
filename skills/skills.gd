@@ -25,8 +25,8 @@ const MINE := [STAGGER, CHARGE, PARRY, FOCUS, ARROW_TIME, SILENT, ASTRAL, FLY_KI
 const OLD_TK := "metadata/telekinesis"    # removed: points are handed back
 const OLD_TK_COST := 2
 
-const LINKS := [[STAGGER, "fencing"], ["healthy", CHARGE], ["fencing", PARRY], ["low_kick", FLY_KICK],
-	["big_spells", BLOOD_BOIL], ["more_mana", GLASS], ["fast_roll", ROLL_STRIKE], [SLOW, FOCUS], ["backstab", WALL_JUMP], [WALL_JUMP, "grappling_hook"],
+const LINKS := [[STAGGER, "fencing"], ["fencing", PARRY], ["low_kick", FLY_KICK],
+	["big_spells", BLOOD_BOIL], ["more_mana", GLASS], [SLOW, FOCUS], ["backstab", WALL_JUMP], [WALL_JUMP, "grappling_hook"],
 	["head_shot", FOCUS], ["double_jump", ARROW_TIME], ["fast_sneak", SILENT],
 	["illusion", ASTRAL], [ASTRAL, "mind_control"]]
 
@@ -214,7 +214,7 @@ func _add_skills() -> void:
 	var data: Dictionary = Skills.skills_data
 	data[STAGGER] = Skills.SkillData.new(1, 0, 0, true, Color.RED, Sprites.Sprite.PRONE,
 		"Stagger", "Melee hits make enemies flinch and reel back.\nThree quick hits, a heavy blow or a kick knocks them down")
-	data[CHARGE] = Skills.SkillData.new(1, 0, 0, false, Color.RED, Sprites.Sprite.POWER_ATTACK,
+	data[CHARGE] = Skills.SkillData.new(1, 0, 0, true, Color.RED, Sprites.Sprite.POWER_ATTACK,
 		"Charged Attack", "Hold {attack} as long as you like.\nA charged blow hits a little harder")
 	data[PARRY] = Skills.SkillData.new(2, 0, 4, false, Color.RED, Sprites.Sprite.FENCING,
 		"Parry", "Block just before a blow lands to disarm the attacker\nand leave them open")
@@ -230,7 +230,7 @@ func _add_skills() -> void:
 		"Fly Kick", "Kick in mid-air to launch yourself forward")
 	data[SLOW] = Skills.SkillData.new(2, 7, 0, true, Color.GREEN, Sprites.Sprite.ADRENALINE,
 		"Slow Motion", "Tap Left Alt to slow time, and again to stop")
-	data[ROLL_STRIKE] = Skills.SkillData.new(1, 6, 4, false, Color.RED, Sprites.Sprite.ROLL,
+	data[ROLL_STRIKE] = Skills.SkillData.new(1, 6, 4, true, Color.RED, Sprites.Sprite.ROLL,
 		"Roll Strike", "Attack right after a roll, or click during one,\nto skip the windup and strike very fast")
 	data[AIR_STRIKE] = Skills.SkillData.new(1, 0, 6, true, Color.RED, Sprites.Sprite.HIGH_KICK,
 		"Air Strike", "Melee attacks in the air do 20% more damage\nand swing 30% faster")

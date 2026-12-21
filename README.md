@@ -57,10 +57,10 @@ New skills appear in the game's skill tree.
 | Skill | Cost | Unlocked from | Effect |
 |---|---|---|---|
 | Stagger | 1 | start | Melee hits make enemies flinch. Three quick hits, a heavy blow or a kick knocks them down. Leads to Fencing |
-| Charged Attack | 1 | Healthy | Hold attack as long as you like. After half a second the blow does 35% extra damage. Power Attack takes precedence |
+| Charged Attack | 1 | start | Hold attack as long as you like. After half a second the blow does 35% extra damage. Power Attack takes precedence |
 | Parry | 2 | Fencing | Block just before a blow lands to disarm the attacker and leave them open |
 | Fly Kick | 2 | Low Kick | Kick in mid-air to launch yourself forward, once per jump |
-| Roll Strike | 1 | Fast Roll | Attacking right after a roll (or clicking during one) skips most of the windup for a very fast strike. Melee weapons only |
+| Roll Strike | 1 | start | Attacking right after a roll (or clicking during one) skips most of the windup for a very fast strike. Melee weapons only |
 | Air Strike | 1 | start | Melee weapon attacks made in the air do 20% more damage and swing 30% faster |
 
 **Finisher** (existing skill) now also executes downed or parried enemies on a melee hit.
@@ -92,7 +92,7 @@ Tough enemies lose a large chunk of health instead.
 
 ## Changelog
 
-- **Unreleased:** Roll Strike and Air Strike skills. Sleep needs no prerequisite and its bolt is twice as fast. Enemies that die frozen burst into body parts.
+- **Unreleased:** Charged Attack and Roll Strike need no prerequisite. Roll Strike and Air Strike skills. Sleep needs no prerequisite and its bolt is twice as fast. Enemies that die frozen burst into body parts.
 - **v1.0.1:** weapon clashes (gameplay mod) and the Sleep spell (skills mod). The skill tree is a little wider to fit Sleep.
 - **v1.0.0:** first release.
 
