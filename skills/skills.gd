@@ -15,16 +15,18 @@ const FLY_KICK := "metadata/fly_kick"
 const BLOOD_BOIL := "metadata/blood_boil"
 const GLASS := "metadata/glass_cannon"
 const SLEEP := "metadata/sleep_spell"
+const ROLL_STRIKE := "metadata/roll_strike"
+const AIR_STRIKE := "metadata/air_strike"
 const SLOW := "metadata/slow_motion"
 const WALL_JUMP := "metadata/wall_jump"
 # The game links these two directly; Wall Jump sits between them instead.
 const REPLACED_LINK := ["backstab", "grappling_hook"]
-const MINE := [STAGGER, CHARGE, PARRY, FOCUS, ARROW_TIME, SILENT, ASTRAL, FLY_KICK, BLOOD_BOIL, GLASS, SLOW, WALL_JUMP, SLEEP]
+const MINE := [STAGGER, CHARGE, PARRY, FOCUS, ARROW_TIME, SILENT, ASTRAL, FLY_KICK, BLOOD_BOIL, GLASS, SLOW, WALL_JUMP, SLEEP, ROLL_STRIKE, AIR_STRIKE]
 const OLD_TK := "metadata/telekinesis"    # removed: points are handed back
 const OLD_TK_COST := 2
 
 const LINKS := [[STAGGER, "fencing"], ["healthy", CHARGE], ["fencing", PARRY], ["low_kick", FLY_KICK],
-	["big_spells", BLOOD_BOIL], ["more_mana", GLASS], ["iceball", SLEEP], [SLOW, FOCUS], ["backstab", WALL_JUMP], [WALL_JUMP, "grappling_hook"],
+	["big_spells", BLOOD_BOIL], ["more_mana", GLASS], ["iceball", SLEEP], ["fast_roll", ROLL_STRIKE], [SLOW, FOCUS], ["backstab", WALL_JUMP], [WALL_JUMP, "grappling_hook"],
 	["head_shot", FOCUS], ["double_jump", ARROW_TIME], ["fast_sneak", SILENT],
 	["illusion", ASTRAL], [ASTRAL, "mind_control"]]
 
@@ -32,6 +34,7 @@ const LINKS := [[STAGGER, "fencing"], ["healthy", CHARGE], ["fencing", PARRY], [
 # these few move to make room next to their prerequisites.
 const MOVED := {
 	STAGGER: Vector2(0, 0), CHARGE: Vector2(2, 0), PARRY: Vector2(0, 2), "block_arrows": Vector2(0, 4),
+	ROLL_STRIKE: Vector2(10, 4), AIR_STRIKE: Vector2(0, 6),
 	WALL_JUMP: Vector2(15, 0), "backstab": Vector2(17, 0), "low_profile": Vector2(19, 0), SLOW: Vector2(11, 0), FLY_KICK: Vector2(8, 8), "self_defence": Vector2(10, 8),
 	FOCUS: Vector2(10, 2), ARROW_TIME: Vector2(10, 6), SILENT: Vector2(18, 2), "sneak_magic": Vector2(20, 2),
 }
@@ -227,6 +230,10 @@ func _add_skills() -> void:
 		"Fly Kick", "Kick in mid-air to launch yourself forward")
 	data[SLOW] = Skills.SkillData.new(2, 7, 0, true, Color.GREEN, Sprites.Sprite.ADRENALINE,
 		"Slow Motion", "Tap Left Alt to slow time, and again to stop")
+	data[ROLL_STRIKE] = Skills.SkillData.new(1, 6, 4, false, Color.RED, Sprites.Sprite.ROLL,
+		"Roll Strike", "Attack right after a roll, or click during one,\nto skip the windup and strike very fast")
+	data[AIR_STRIKE] = Skills.SkillData.new(1, 0, 6, true, Color.RED, Sprites.Sprite.HIGH_KICK,
+		"Air Strike", "Melee attacks in the air do 20% more damage\nand swing 30% faster")
 	data[SLEEP] = Skills.SkillData.new(3, 24, 0, false, Color.BLUE, Sprites.Sprite.ILLUSION,
 		SLEEP_NAME, "A spell that puts an enemy to sleep for 10 seconds.\nAny damage wakes them.\nSpell Trap: makes a sleep trap\nBig Spells: sleeps everyone around the impact\nInfuse Weapons: your blows send enemies to sleep")
 	data[BLOOD_BOIL] = Skills.SkillData.new(4, 19, 4, false, Color.BLUE, Sprites.Sprite.FIRE,

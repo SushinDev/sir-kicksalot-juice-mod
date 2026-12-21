@@ -12,11 +12,17 @@ const PARRY_WINDOW := 0.3        # block this soon before a hit to parry it
 const PARRY_STAGGER := 1.6       # seconds the attacker is open
 const EXECUTE_MAX_LIFE := 100.0  # tougher enemies only take a big chunk
 const BOSS_EXECUTE_RATIO := 0.35
+const ROLL_STRIKE_BOOST := 4.0   # windup speed after a roll
+const AIR_STRIKE_SPEED := 1.3
+const AIR_STRIKE_DAMAGE := 0.2
 
 var real_skills: Skills          # set while a swing borrows a copy of them
 var hold_started := 0            # when the current held swing was raised
 var block_started := -10000
 var was_blocking := false
+var was_swinging := false
+var swing_base := 1.0           # swing speed before we changed it
+var rolled_swing := false       # this swing began right after a roll
 var last_stamina := 0.0          # player state from before the incoming hit
 var last_velocity := Vector3.ZERO
 var label: Label
@@ -86,6 +92,13 @@ func _on_hit(target: Node3D, impact_pos: Vector3, _normal: Vector3, block_pos: V
 		var attack = source.attacks[source.attack_dir]
 		if attack:
 			npc.damage(attack.damage_amount * SmallItem.WEAPON_DAMAGE_RATIO * CHARGE_BONUS, impact_pos, Vector3.UP)
+
+	if weapon and source.handled and npc.life > 0 and _owns(get_parent().AIR_STRIKE) and not player.is_on_floor() \
+			and not npc.is_blocking_attack(block_pos):
+		# A fifth more than the blow just landed did.
+		var dealt: float = npc.get_meta("seen_life", npc.life) - npc.life
+		if dealt > 0.0:
+			npc.damage(dealt * AIR_STRIKE_DAMAGE, impact_pos, Vector3.UP)
 
 	if npc.life <= 0 or (not kick and npc.is_blocking_attack(block_pos)):
 		return
@@ -197,6 +210,10 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(held) and held is SmallItem:
 		held.set_meta("juice_player", true)
 	_update_charge(player)
+	_update_swing(player)
+	for n in get_tree().get_nodes_in_group("npc"):
+		if is_instance_valid(n):
+			n.set_meta("seen_life", n.life)    # what the last blow is measured against
 
 
 # Hold attack to keep a swing raised for as long as you like. The game only
@@ -244,3 +261,32 @@ func _return_skills(player: Player) -> void:
 		real_skills = null
 
 
+
+
+# ---------------------------------------------------------------- swing speed
+
+# Roll Strike skips most of the windup of a swing that starts right after a roll.
+# Air Strike speeds up swings made in the air.
+func _update_swing(player: Player) -> void:
+	var held = player.handled_entity
+	var model = player.model
+	var swinging: bool = is_instance_valid(held) and held is SmallItem and not held.is_range_weapon() \
+			and not held.throw_only and model.upper_body_state in [HumanoidModel.UpperBodyState.STRIKE,
+			HumanoidModel.UpperBodyState.DOUBLE_STRIKE, HumanoidModel.UpperBodyState.STAB,
+			HumanoidModel.UpperBodyState.SLASH_IN, HumanoidModel.UpperBodyState.SLASH_OUT]
+	var scale_name := "parameters/upper_body_time_scale/scale"
+	if swinging and not was_swinging:
+		swing_base = model.at[scale_name]
+		rolled_swing = false
+		if _owns(get_parent().ROLL_STRIKE) and (player.just_rolled_time > 0.0 or model.is_roll()):
+			rolled_swing = true
+		elif _owns(get_parent().AIR_STRIKE) and not player.is_on_floor():
+			model.at[scale_name] = swing_base * AIR_STRIKE_SPEED
+	if rolled_swing:
+		if swinging and not held.hitbox.lethal and not player.is_maintaining_power_attack and model.at[scale_name] > 0.0:
+			model.at[scale_name] = swing_base * ROLL_STRIKE_BOOST
+		else:
+			if swinging and model.at[scale_name] == swing_base * ROLL_STRIKE_BOOST:
+				model.at[scale_name] = swing_base
+			rolled_swing = false
+	was_swinging = swinging
