@@ -56,12 +56,12 @@ New skills appear in the game's skill tree.
 ### Red (melee)
 | Skill | Cost | Unlocked from | Effect |
 |---|---|---|---|
-| Stagger | 1 | start | Melee hits make enemies flinch. Three quick hits, a heavy blow or a kick knocks them down. Leads to Fencing |
-| Charged Attack | 1 | start (leads to Strength) | Hold attack as long as you like. After half a second the blow does 35% extra damage. Power Attack takes precedence |
+| Stagger | 1 | start | Melee hits make enemies flinch. Three quick hits, a heavy blow or a kick knocks them down. |
+| Charged Attack | 1 | start | Hold attack as long as you like. After half a second the blow does 35% extra damage. Power Attack takes precedence |
 | Parry | 2 | Fencing | Block just before a blow lands to disarm the attacker and leave them open |
 | Fly Kick | 2 | Low Kick | Kick in mid-air to launch yourself forward, once per jump |
 | Roll Strike | 1 | start | Attacking right after a roll (or clicking during one) skips most of the windup for a very fast strike. Melee weapons only |
-| Air Strike | 1 | start (leads to High Kick) | Melee weapon attacks made in the air do 20% more damage and swing 30% faster |
+| Air Strike | 1 | start | Melee weapon attacks made in the air do 20% more damage and swing 30% faster |
 
 **Finisher** (existing skill) now also executes downed or parried enemies on a melee hit.
 Tough enemies lose a large chunk of health instead.
@@ -69,19 +69,19 @@ Tough enemies lose a large chunk of health instead.
 ### Green (ranged and movement)
 | Skill | Cost | Unlocked from | Effect |
 |---|---|---|---|
-| Slow Motion | 2 | start | Tap Left Alt to toggle 35% game speed. Leads to Focus |
+| Slow Motion | 2 | start | Tap Left Alt to toggle 35% game speed. |
 | Focus | 2 | Headshot or Slow Motion | Draw your bow while crouching: slow time, zoom, less arrow drop, double headshot damage |
 | Arrow Time | 2 | Double Jump | Draw your bow in mid-air to slow time to 15% |
 | Silent Steps | 3 | Fast Sneak | Footsteps make no sound |
-| Wall Jump | 2 | Backstab | Jump again in mid-air next to a wall, pushing away from it (not while facing the wall). Leads to Grappling Hook |
+| Wall Jump | 2 | Backstab | Jump again in mid-air next to a wall, pushing away from it (not while facing the wall). |
 
 ### Blue (magic)
 | Skill | Cost | Unlocked from | Effect |
 |---|---|---|---|
-| Astral Projection | 4 | Illusion | See below. Leads to Mind Control |
+| Astral Projection | 4 | Illusion | See below. |
 | Blood Boil | 4 | Big Spells | A spell (80 mana): an enemy bursts apart and nearby enemies catch fire. Tough enemies survive with 40% less health |
 | Glass Cannon | 4 | More Mana | -50% life, +50% mana and mana regeneration |
-| Sleep | 3 | start (leads to Big Spells) | A spell (30 mana): an enemy falls asleep where they are for 10 seconds. Any damage wakes them. With Spell Trap it makes a sleep trap, with Big Spells it sleeps everyone near the impact, and with Infuse Weapons (hold block, press spell) your blows put enemies to sleep for 30 seconds |
+| Sleep | 3 | start | A spell (30 mana): an enemy falls asleep where they are for 10 seconds. Any damage wakes them. With Spell Trap it makes a sleep trap, with Big Spells it sleeps everyone near the impact, and with Infuse Weapons (hold block, press spell) your blows put enemies to sleep for 30 seconds |
 
 ### Astral Projection
 - `X` leaves your body and returns. `E` / `Z` fly up and down
@@ -92,8 +92,8 @@ Tough enemies lose a large chunk of health instead.
 
 ## Changelog
 
-- **v1.0.2:** Charged Attack and Roll Strike need no prerequisite. Charged Attack leads to Strength, Air Strike to High Kick. Sleep leads to Big Spells. Roll Strike and Air Strike skills. Sleep needs no prerequisite and its bolt is twice as fast. Enemies that die frozen burst into body parts.
-- **v1.0.1:** weapon clashes (gameplay mod) and the Sleep spell (skills mod). The skill tree is a little wider to fit Sleep.
+- **v1.0.2:** Roll Strike and Air Strike skills; Charged Attack, Roll Strike and Sleep need no prerequisite; Sleep bolt twice as fast; enemies that die frozen burst into body parts. See the [release notes](https://github.com/SushinDev/sir-kicksalot-juice-mod/releases).
+- **v1.0.1:** weapon clashes (gameplay mod) and the Sleep spell (skills mod).
 - **v1.0.0:** first release.
 
 ## Changing the settings

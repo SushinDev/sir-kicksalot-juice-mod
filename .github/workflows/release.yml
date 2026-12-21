@@ -1,8 +1,11 @@
-# Pushing a tag like v1.0.0 builds the drag-and-drop zip and publishes it.
+# Pushing a tag like v1.0.0 builds the drag-and-drop zip and publishes it,
+# using the notes in notes/<tag>.md. Editing a notes file updates that release's text.
 name: Release
 on:
   push:
     tags: ["v*"]
+    branches: [main]
+    paths: ["notes/**"]
 permissions:
   contents: write
 jobs:
@@ -11,15 +14,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build zip
+        if: github.ref_type == 'tag'
         run: |
           mkdir -p out/mods
           cp -r juice skills out/mods/
           cp override.cfg out/
           cd out && zip -r ../sir-kicksalot-mods.zip .
       - name: Publish release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >
-          gh release create "$GITHUB_REF_NAME" sir-kicksalot-mods.zip
-          --title "$GITHUB_REF_NAME"
-          --notes "Extract everything in sir-kicksalot-mods.zip into the game folder (Steam: Manage > Browse local files)."
+        run: |
+          gh release create "$GITHUB_REF_NAME" sir-kicksalot-mods.zip \
+            --title "$GITHUB_REF_NAME" --notes-file "notes/$GITHUB_REF_NAME.md"
+      - name: Update notes of existing releases
+        if: github.ref_type == 'branch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in notes/*.md; do
+            tag=$(basename "$f" .md)
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release edit "$tag" --notes-file "$f"
+            fi
+          done
