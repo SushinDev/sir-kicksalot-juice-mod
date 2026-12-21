@@ -89,7 +89,7 @@ Tough enemies lose a large chunk of health instead.
 
 ## Changelog
 
-- **Unreleased:** weapon clashes (gameplay mod) and the Sleep spell (skills mod). The skill tree is a little wider to fit Sleep. These are in the repository but not in the v1.0.0 download yet.
+- **v1.0.1:** weapon clashes (gameplay mod) and the Sleep spell (skills mod). The skill tree is a little wider to fit Sleep.
 - **v1.0.0:** first release.
 
 ## Changing the settings
