@@ -92,7 +92,7 @@ Tough enemies lose a large chunk of health instead.
 
 ## Changelog
 
-- **Unreleased:** Charged Attack and Roll Strike need no prerequisite. Charged Attack leads to Strength, Air Strike to High Kick. Sleep leads to Big Spells. Roll Strike and Air Strike skills. Sleep needs no prerequisite and its bolt is twice as fast. Enemies that die frozen burst into body parts.
+- **v1.0.2:** Charged Attack and Roll Strike need no prerequisite. Charged Attack leads to Strength, Air Strike to High Kick. Sleep leads to Big Spells. Roll Strike and Air Strike skills. Sleep needs no prerequisite and its bolt is twice as fast. Enemies that die frozen burst into body parts.
 - **v1.0.1:** weapon clashes (gameplay mod) and the Sleep spell (skills mod). The skill tree is a little wider to fit Sleep.
 - **v1.0.0:** first release.
 
