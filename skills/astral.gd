@@ -127,8 +127,7 @@ func cast_from_astral() -> void:
 		return
 	cooldown = SPELL_COOLDOWN
 	var skill_mod = get_parent()
-	if action == skill_mod.BOIL_SPELL:
-		skill_mod.blood_boil()
+	if skill_mod.cast_custom(action):
 		return
 	if action == Humanoid.ActionItem.TELEPORT_SPELL and possess():
 		return

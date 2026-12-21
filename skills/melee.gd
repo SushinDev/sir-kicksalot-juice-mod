@@ -78,6 +78,7 @@ func _on_hit(target: Node3D, impact_pos: Vector3, _normal: Vector3, block_pos: V
 	if not (kick or weapon):
 		return
 	var npc: Npc = target
+	get_parent().sleep.on_weapon_hit(source, npc)
 
 	if weapon and source.handled and source.has_meta("juice_charged") and npc.life > 0 \
 			and not npc.is_blocking_attack(block_pos):

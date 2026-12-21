@@ -14,16 +14,17 @@ const ASTRAL := "metadata/astral_projection"
 const FLY_KICK := "metadata/fly_kick"
 const BLOOD_BOIL := "metadata/blood_boil"
 const GLASS := "metadata/glass_cannon"
+const SLEEP := "metadata/sleep_spell"
 const SLOW := "metadata/slow_motion"
 const WALL_JUMP := "metadata/wall_jump"
 # The game links these two directly; Wall Jump sits between them instead.
 const REPLACED_LINK := ["backstab", "grappling_hook"]
-const MINE := [STAGGER, CHARGE, PARRY, FOCUS, ARROW_TIME, SILENT, ASTRAL, FLY_KICK, BLOOD_BOIL, GLASS, SLOW, WALL_JUMP]
+const MINE := [STAGGER, CHARGE, PARRY, FOCUS, ARROW_TIME, SILENT, ASTRAL, FLY_KICK, BLOOD_BOIL, GLASS, SLOW, WALL_JUMP, SLEEP]
 const OLD_TK := "metadata/telekinesis"    # removed: points are handed back
 const OLD_TK_COST := 2
 
 const LINKS := [[STAGGER, "fencing"], ["healthy", CHARGE], ["fencing", PARRY], ["low_kick", FLY_KICK],
-	["big_spells", BLOOD_BOIL], ["more_mana", GLASS], [SLOW, FOCUS], ["backstab", WALL_JUMP], [WALL_JUMP, "grappling_hook"],
+	["big_spells", BLOOD_BOIL], ["more_mana", GLASS], ["iceball", SLEEP], [SLOW, FOCUS], ["backstab", WALL_JUMP], [WALL_JUMP, "grappling_hook"],
 	["head_shot", FOCUS], ["double_jump", ARROW_TIME], ["fast_sneak", SILENT],
 	["illusion", ASTRAL], [ASTRAL, "mind_control"]]
 
@@ -35,13 +36,15 @@ const MOVED := {
 	FOCUS: Vector2(10, 2), ARROW_TIME: Vector2(10, 6), SILENT: Vector2(18, 2), "sneak_magic": Vector2(20, 2),
 }
 const BUTTON := Vector2(36, 40)
-const LAST_COLUMN := 28.0
+const LAST_COLUMN := 30.0
 
 const FINISHER_TEXT := "{VALUE1} damage when the target is on the ground.\nMelee hits on downed or parried enemies execute them"
 
 # A spell of our own, numbered just past the game.s last one (Teleport).
 const BOIL_SPELL := 9
 const BOIL_NAME := "Blood Boil"
+const SLEEP_SPELL := 10
+const SLEEP_NAME := "Sleep"
 
 const SLOW_SCALE := 0.35             # Left Alt slow motion
 const WALL_REACH := 0.8             # how close a wall must be to jump off it
@@ -70,8 +73,10 @@ var focusing := false
 var slowed := false
 var kicking := false
 var flown := false              # one dash per time in the air
-var boiling := false        # our spell is being cast
-var boil_icon: Texture2D
+var casting := -1           # which of our spells is being cast
+var spells := {}             # spell number -> skill, name, cost, icon, text
+var icons := {}
+var sleep: Node              # Sleep, from sleep.gd
 var astral: Node             # Astral Projection, from astral.gd
 var melee: Node              # the melee skills, from melee.gd
 var slow_on := false        # toggled with Left Alt
@@ -88,8 +93,16 @@ func _ready() -> void:
 	var folder: String = get_script().resource_path.get_base_dir()
 	melee = load(folder + "/melee.gd").new()
 	add_child(melee)
+	sleep = load(folder + "/sleep.gd").new()
+	add_child(sleep)
 	astral = load(folder + "/astral.gd").new()
 	add_child(astral)
+	spells = {
+		BOIL_SPELL: {"skill": BLOOD_BOIL, "name": BOIL_NAME, "cost": BOIL_COST, "icon": Sprites.Sprite.FIRE,
+			"text": "Makes an enemy burst apart.\nEnemies near it catch fire"},
+		SLEEP_SPELL: {"skill": SLEEP, "name": SLEEP_NAME, "cost": sleep.COST, "icon": Sprites.Sprite.ILLUSION,
+			"text": "Puts an enemy to sleep for 10 seconds.\nAny damage wakes them"},
+	}
 	process_priority = 950
 	get_tree().node_added.connect(_on_node_added)
 	# Arrows move in _process, so look ahead of them for headshots.
@@ -214,6 +227,8 @@ func _add_skills() -> void:
 		"Fly Kick", "Kick in mid-air to launch yourself forward")
 	data[SLOW] = Skills.SkillData.new(2, 7, 0, true, Color.GREEN, Sprites.Sprite.ADRENALINE,
 		"Slow Motion", "Tap Left Alt to slow time, and again to stop")
+	data[SLEEP] = Skills.SkillData.new(3, 24, 0, false, Color.BLUE, Sprites.Sprite.ILLUSION,
+		SLEEP_NAME, "A spell that puts an enemy to sleep for 10 seconds.\nAny damage wakes them.\nSpell Trap: makes a sleep trap\nBig Spells: sleeps everyone around the impact\nInfuse Weapons: your blows send enemies to sleep")
 	data[BLOOD_BOIL] = Skills.SkillData.new(4, 19, 4, false, Color.BLUE, Sprites.Sprite.FIRE,
 		BOIL_NAME, "A spell that makes an enemy burst apart.\nEnemies near it catch fire")
 	data[GLASS] = Skills.SkillData.new(4, 22, 6, false, Color.BLUE, Sprites.Sprite.DEAD,
@@ -400,30 +415,48 @@ func _scale_pool(p: Player, pool: String, ratio: float, on: bool) -> void:
 # Keeps the spell in the list while the skill is owned, and casts it when the
 # game finishes the casting animation.
 func _update_spell(p: Player) -> void:
-	var have: bool = BOIL_SPELL in p.known_action_items
-	# Bought only: tutorials would otherwise put it in your hand unasked.
-	if p.skills != null and p.skills.get(BLOOD_BOIL) == 1:
-		if not have:
-			p.known_action_items.append(BOIL_SPELL)
-	elif have:
-		p.known_action_items.erase(BOIL_SPELL)
+	for id in spells:
+		var have: bool = id in p.known_action_items
+		# Bought only: tutorials would otherwise put it in your hand unasked.
+		if p.skills != null and p.skills.get(spells[id].skill) == 1:
+			if not have:
+				p.known_action_items.append(id)
+		elif have:
+			p.known_action_items.erase(id)
 
-	var now: bool = p.action_item_in_progress == BOIL_SPELL
-	if now and not boiling and is_instance_valid(p.model.get_left_hand_node()) and p.spell_particle == null:
-		var flame = Projectile.get_fire_particle(p.model.get_left_hand_node())
-		flame.position += 0.1 * Vector3.LEFT
-		flame.process_material.emission_sphere_radius = 0.1
-		flame.amount = 10
-		flame.local_coords = true
-		p.spell_particle = flame
-	elif boiling and not now:
+	var now: int = p.action_item_in_progress if p.action_item_in_progress in spells else -1
+	if now != -1 and casting == -1 and is_instance_valid(p.model.get_left_hand_node()) and p.spell_particle == null:
+		var hand = p.model.get_left_hand_node()
+		var glow
+		if now == BOIL_SPELL:
+			glow = Projectile.get_fire_particle(hand)
+			glow.process_material.emission_sphere_radius = 0.1
+			glow.amount = 10
+		else:
+			glow = Particles.instantiate_illusion(hand, hand.global_position)
+		glow.position += 0.1 * Vector3.LEFT
+		glow.local_coords = true
+		p.spell_particle = glow
+	elif casting != -1 and now == -1:
 		# Still in the casting pose means it went off; otherwise it was cut short.
 		if p.model.is_spelling():
-			blood_boil()
+			cast_custom(casting)
 		if is_instance_valid(p.spell_particle):
 			p.spell_particle.queue_free()
 			p.spell_particle = null
-	boiling = now
+	casting = now
+
+
+# Casts one of our spells now. False if it is not one of ours.
+func cast_custom(id: int) -> bool:
+	match id:
+		BOIL_SPELL:
+			blood_boil()
+		SLEEP_SPELL:
+			sleep.cast_sleep()
+		_:
+			return false
+	return true
 
 
 # A tap of Left Alt toggles. It acts on release, so Alt+Tab does not count.
@@ -471,9 +504,16 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("jump") and not event.is_echo() and wall_jump():
 		get_viewport().set_input_as_handled()    # keep the double jump for later
 		return
-	if event.is_action_pressed("spell") and not event.is_echo() and p.selected_action_item == BOIL_SPELL \
-			and p.controller.camera_mode != PlayerController.CameraMode.FREE and not p.model.is_block():
-		if p.mana >= BOIL_COST:
+	var chosen = p.selected_action_item
+	if event.is_action_pressed("spell") and not event.is_echo() and chosen in spells \
+			and p.controller.camera_mode != PlayerController.CameraMode.FREE:
+		get_viewport().set_input_as_handled()
+		if p.model.is_block():
+			# Holding block and pressing spell infuses a weapon, as for the game's own spells.
+			if chosen == SLEEP_SPELL:
+				sleep.infuse(p)
+			return
+		if p.mana >= spells[chosen].cost:
 			p.controller.set_buffered_action(PlayerController.BufferedAction.SPELL)
 		elif p.nb_mana_potions > 0 and Config.config.auto_drink_mana_potion:
 			p.controller.set_buffered_action(PlayerController.BufferedAction.MANA_POTION)
@@ -483,7 +523,12 @@ func _input(event: InputEvent) -> void:
 		return
 	# The game steps through its own spell numbers only, which would skip ours.
 	for step in [["next_spell", 1], ["previous_spell", -1]]:
-		if event.is_action_pressed(step[0]) and BOIL_SPELL in p.known_action_items and p.action_item_in_progress == null:
+		if event.is_action_pressed(step[0]) and p.action_item_in_progress == null:
+			var ours := false
+			for id in spells:
+				ours = ours or id in p.known_action_items
+			if not ours:
+				continue
 			var list: Array = p.known_action_items
 			var at := posmod(list.find(p.selected_action_item) + step[1], list.size())
 			p.controller.select_action_item(list[at])
@@ -495,29 +540,31 @@ func draw_spell() -> void:
 	var p := player()
 	if p == null or not is_instance_valid(UI.ui):
 		return
-	if boil_icon == null:
-		boil_icon = Sprites.get_atlas_texture(Sprites.Sprite.FIRE)
-	var index: int = p.known_action_items.find(BOIL_SPELL)
-	if index >= 0 and index < UI.ui.consumables.size():
-		var slot = UI.ui.consumables[index]
-		slot.get_node("icon").texture = boil_icon
-		slot.modulate.a = 1.0 if p.mana >= BOIL_COST else 0.5
+	for id in spells:
+		if not icons.has(id):
+			icons[id] = Sprites.get_atlas_texture(spells[id].icon)
+		var index: int = p.known_action_items.find(id)
+		if index >= 0 and index < UI.ui.consumables.size():
+			var slot = UI.ui.consumables[index]
+			slot.get_node("icon").texture = icons[id]
+			slot.modulate.a = 1.0 if p.mana >= spells[id].cost else 0.5
 	var wheel = UI.ui.item_wheel
 	if not wheel.draw.is_connected(_draw_wheel):
 		wheel.draw.connect(_draw_wheel.bind())
 	if wheel.is_visible_in_tree() and wheel.selected >= 0 and wheel.selected < wheel.options.size() \
-			and wheel.options[wheel.selected] is int and wheel.options[wheel.selected] == BOIL_SPELL:
-		wheel.label.text = BOIL_NAME
-		wheel.extra_label.text = "Makes an enemy burst apart.\nEnemies near it catch fire"
+			and wheel.options[wheel.selected] is int and wheel.options[wheel.selected] in spells:
+		var shown = spells[wheel.options[wheel.selected]]
+		wheel.label.text = shown.name
+		wheel.extra_label.text = shown.text
 
 
 func _draw_wheel() -> void:
 	var wheel = UI.ui.item_wheel
 	for o in mini(wheel.nb_options, wheel.options.size()):
-		if wheel.options[o] is int and wheel.options[o] == BOIL_SPELL:
+		if wheel.options[o] is int and wheel.options[o] in spells and icons.has(wheel.options[o]):
 			var middle: float = 0.5 * (wheel.angles_start[o] + wheel.angles_end[o])
 			var at: Vector2 = 0.5 * (wheel.inner_radius + wheel.outer_radius) * Vector2.from_angle(middle) - 0.5 * wheel.SPRITE_SIZE
-			wheel.draw_texture_rect(boil_icon, Rect2(at, wheel.SPRITE_SIZE), false)
+			wheel.draw_texture_rect(icons[wheel.options[o]], Rect2(at, wheel.SPRITE_SIZE), false)
 
 
 # The enemy closest to the crosshair, seen from the body or the astral eye.
