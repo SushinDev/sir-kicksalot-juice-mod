@@ -87,6 +87,11 @@ Tough enemies lose a large chunk of health instead.
 - Cast Telekinesis on a weapon to possess it, then attack or throw with it
 - Cast Telekinesis on an enemy to hold them in front of you and throw them
 
+## Changelog
+
+- **Unreleased:** weapon clashes (gameplay mod) and the Sleep spell (skills mod). The skill tree is a little wider to fit Sleep. These are in the repository but not in the v1.0.0 download yet.
+- **v1.0.0:** first release.
+
 ## Changing the settings
 
 The mod files are plain text, so you can tune them with Notepad.
